@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment | FinTech Solutions</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://js.stripe.com/v3/"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="brand">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1 class="brand-name">FinTech<span>Pay</span></h1>
+            </div>
+            <div class="security-indicator">
+                <i class="fas fa-lock"></i>
+                <span>Secure Payment</span>
+                <div class="secure-badge">PCI DSS Compliant</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="trust-badge">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Bank-Level Security</span>
+                </div>
+                <h2 class="hero-title">Complete Your Payment Securely</h2>
+                <p class="hero-subtitle">Your payment is processed with enterprise-grade encryption and security protocols.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Payment Section -->
+    <main class="payment-section">
+        <div class="container">
+            <div class="payment-wrapper">
+                <!-- Payment Details Card -->
+                <div class="payment-card">
+                    <div class="payment-header">
+                        <h3><i class="fas fa-credit-card"></i> Payment Details</h3>
+                        <div class="encryption-notice">
+                            <i class="fas fa-lock"></i>
+                            All data is encrypted end-to-end
+                        </div>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div class="form-group">
+                        <label for="amount">
+                            <i class="fas fa-money-bill-wave"></i> Payment Amount
+                        </label>
+                        <div class="amount-input-wrapper">
+                            <div class="currency-selector">
+                                <select id="currency">
+                                    <option value="usd">USD ($)</option>
+                                    <option value="eur">EUR (€)</option>
+                                    <option value="gbp">GBP (£)</option>
+                                    <option value="aud">AUD (A$)</option>
+                                    <option value="cad">CAD (C$)</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="amount-field">
+                                <input type="text" 
+                                       id="amount" 
+                                       placeholder="0.00"
+                                       inputmode="decimal"
+                                       pattern="[0-9]*\.?[0-9]*">
+                                <div class="currency-display" id="currency-display">$</div>
+                            </div>
+                        </div>
+                        <div class="amount-hint">Enter amount (minimum $0.50)</div>
+                    </div>
+
+                    <!-- Payment Method Selector -->
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <div class="payment-methods">
+                            <button class="payment-method active" data-method="card">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Card Payment</span>
+                            </button>
+                            <button class="payment-method" data-method="google_pay" id="google-pay-btn">
+                                <i class="fab fa-google-pay"></i>
+                                <span>Google Pay</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stripe Card Elements -->
+                    <div id="card-section" class="card-details-section">
+                        <div class="form-group">
+                            <label for="card-element">
+                                <i class="fas fa-credit-card"></i> Card Details
+                            </label>
+                            <div id="card-element" class="stripe-card-element">
+                                <!-- Stripe will inject card element here -->
+                            </div>
+                            <div id="card-errors" class="card-errors" role="alert"></div>
+                        </div>
+
+                        <div class="card-security-info">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Your card details are never stored on our servers. They're processed directly by Stripe, a PCI-DSS Level 1 certified service.</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Area -->
+                    <div class="action-area">
+                        <button id="pay-button" class="pay-button" disabled>
+                            <span class="button-text">
+                                <i class="fas fa-lock"></i> Pay Now
+                            </span>
+                            <span class="button-amount" id="button-amount">$0.00</span>
+                        </button>
+                        
+                        <div class="processing-state" id="processing-state">
+                            <div class="spinner"></div>
+                            <span>Processing your secure payment...</span>
+                        </div>
+
+                        <div class="payment-terms">
+                            <i class="fas fa-info-circle"></i>
+                            By proceeding, you agree to our secure payment terms. All payments are final.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Area -->
+                <div id="result-area" class="result-area hidden">
+                    <div class="result-card success" id="success-card">
+                        <div class="result-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3>Payment Successful!</h3>
+                        <p class="result-message">Your payment has been processed securely.</p>
+                        <div class="transaction-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Transaction ID:</span>
+                                <span class="detail-value" id="transaction-id">---</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Amount:</span>
+                                <span class="detail-value" id="transaction-amount">---</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value status-complete">Completed</span>
+                            </div>
+                        </div>
+                        <button id="new-payment" class="new-payment-button">
+                            <i class="fas fa-credit-card"></i> Make Another Payment
+                        </button>
+                    </div>
+
+                    <div class="result-card error" id="error-card">
+                        <div class="result-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3>Payment Failed</h3>
+                        <p class="result-message" id="error-message">There was an issue processing your payment.</p>
+                        <div class="error-suggestions">
+                            <p><i class="fas fa-lightbulb"></i> Suggestions:</p>
+                            <ul>
+                                <li>Check your card details</li>
+                                <li>Ensure sufficient funds</li>
+                                <li>Try a different payment method</li>
+                            </ul>
+                        </div>
+                        <button id="retry-payment" class="retry-button">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Security Assurance -->
+                <div class="security-assurance">
+                    <div class="security-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <h4>PCI DSS Compliant</h4>
+                            <p>Highest level of payment security</p>
+                        </div>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-lock"></i>
+                        <div>
+                            <h4>256-bit Encryption</h4>
+                            <p>Bank-level data protection</p>
+                        </div>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-user-shield"></i>
+                        <div>
+                            <h4>No Data Stored</h4>
+                            <p>We never store your card details</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>FinTech<span>Pay</span></span>
+                </div>
+                <p class="footer-text">
+                    <i class="fas fa-certificate"></i> Powered by Stripe • PCI-DSS Level 1 Certified
+                </p>
+                <p class="copyright">
+                    © 2024 FinTechPay. All rights reserved. • <a href="#" class="privacy-link">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
